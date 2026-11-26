@@ -1,0 +1,54 @@
+{
+  "name": "@lowcoai/workflow-script",
+  "version": "0.1.0",
+  "description": "Write Lowco code workflows: the ctx a code node's script gets, its types, and a local harness to run scripts with mocked steps.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lowcoai/lowco-sdk.git",
+    "directory": "npm/workflow-script"
+  },
+  "type": "module",
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs"
+    },
+    "./testing": {
+      "types": "./testing.d.ts",
+      "import": "./testing.mjs"
+    }
+  },
+  "bin": {
+    "lowco-script": "./bin/lowco-script.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "testing.mjs",
+    "testing.d.ts",
+    "bin",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "check": "node scripts/sync.mjs --check",
+    "test": "node scripts/sync.mjs --check && node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "lowco",
+    "workflow",
+    "code",
+    "durable",
+    "sdk",
+    "automation"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
