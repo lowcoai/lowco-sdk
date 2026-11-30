@@ -446,6 +446,8 @@ Each package is self-contained; run its checks from its own folder.
 
 ## Releasing SDKs
 
+The step-by-step runbook (setup, version bumps, troubleshooting) is [docs/releasing.md](docs/releasing.md). `make release-plan`, `make release-check` and `make release` run the script below from a virtualenv with `build` and `twine`.
+
 Run the release script from the repository root with Python 3.11 or newer.
 
 ```sh

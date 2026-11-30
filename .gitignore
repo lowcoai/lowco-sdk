@@ -21,3 +21,6 @@ pubspec.lock
 
 # Go tool binaries (go build output)
 tools/apigen/apigen
+
+# Release tooling (make release-*)
+.release-venv/
