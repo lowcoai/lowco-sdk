@@ -1,4 +1,4 @@
-## Unreleased
+## 0.3.0
 
 - `trackBatch(List<EngageEvent>)` sends up to 1000 events to `POST /v1/engage/track/batch` and resolves to an `EngageBatchResult` (per-event `EngageBatchRow`s, `rejectedRows`); `buildEvent(name, [metadata])` builds the event `track` would send. New exports: `engageTrackBatchPath`, `maxBatchSize`.
 
