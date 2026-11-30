@@ -13,8 +13,8 @@ const onboarding = async (input, ctx) => {
   const contact = await ctx.app("crm").run("act-create", { email: input.email }, { id: "create" });
   const answer = await ctx.human.ask({ message: `Approve ${ref}?`, actions: ["approve", "reject"] });
   if (answer.action !== "approve") return { ref, status: "rejected" };
-  await ctx.http.post("https://api.example.test/welcome", { contact: contact.id }, { connection: "crm" });
-  return { ref, status: "done", contact: contact.id };
+  await ctx.http.post("https://api.example.test/welcome", { contact: contact.data.id }, { connection: "crm" });
+  return { ref, status: "done", contact: contact.data.id };
 };
 
 test("a run parks at a human step and resumes with the answer, replaying the rest", async () => {
@@ -22,7 +22,7 @@ test("a run parks at a human step and resumes with the answer, replaying the res
   const mock = (step) => {
     calls.push(step.key);
     if (step.op === "human") return suspend();
-    if (step.op === "application") return complete({ id: "c-1" });
+    if (step.op === "application") return complete({ data: { id: "c-1" } });
     return complete({ status: 200 });
   };
   const first = await runScript(onboarding, { input: { email: "ada@example.com" }, mock });
@@ -34,6 +34,7 @@ test("a run parks at a human step and resumes with the answer, replaying the res
   const done = await resume(first, { input: { email: "ada@example.com" }, mock, resolve: { "human:1": { action: "approve" } } });
   assert.equal(done.ok, true);
   assert.equal(done.output.status, "done");
+  assert.equal(done.output.contact, "c-1");
   assert.equal(done.output.ref, first.journal["uuid:1"].output, "ctx.uuid() replays");
   assert.deepEqual(calls, ["create", "human:1", "http:1"], "replayed steps are not sent again");
   assert.equal(done.replayed, 3);

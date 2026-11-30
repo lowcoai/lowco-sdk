@@ -12,14 +12,14 @@ export default async function main(input, ctx) {
   const contact = await ctx.app("crm").run("act-create-contact", { email: input.email }, { id: "create" });
   const answer = await ctx.human.ask({ message: `Approve ${input.email}?`, actions: ["approve", "reject"] });
   if (answer.action !== "approve") return { status: "rejected" };
-  await ctx.http.post("https://api.example.com/welcome", { contact: contact.id }, { connection: "crm", retry: true, timeout: 20 });
-  return { status: "done", contact: contact.id };
+  await ctx.http.post("https://api.example.com/welcome", { contact: contact.data.id }, { connection: "crm", retry: true, timeout: 20 });
+  return { status: "done", contact: contact.data.id };
 }
 ```
 
 ## How a script runs
 
-- **Steps.** `ctx.http`, `ctx.app(alias).run`, `ctx.agent(id).run`, `ctx.workflow(id).run/start`, `ctx.embed`, `ctx.node(key, inputs)`, `ctx.nodes.run(type, metadata)`, `ctx.human.ask`, `ctx.sleep` / `ctx.sleepUntil`. Every step takes `{ id, retry, timeout, timeoutMs }`. A failed step throws a `StepError` (`code`, `status`, `retryable`, `details`, `stepKey`) that the script can catch.
+- **Steps.** `ctx.http`, `ctx.app(alias).run`, `ctx.agent(id).run`, `ctx.workflow(id).run/start`, `ctx.embed`, `ctx.node(key, inputs)`, `ctx.nodes.run(type, metadata)`, `ctx.human.ask`, `ctx.sleep` / `ctx.sleepUntil`. A step resolves to the node's own output: `ctx.app(...).run()` gives the Application node's output, so the response body is under `data`; `ctx.http.*` gives `{ status, ok, headers, text, json }`. Every step takes `{ id, retry, timeout, timeoutMs }`. A failed step throws a `StepError` (`code`, `status`, `retryable`, `details`, `stepKey`) that the script can catch.
 - **Connections.** A connection is named by the alias the node declares (`"crm"`); its credentials are added by the engine.
 - **Durable.** The steps a node has run are its journal. When the script parks (a person, a long wait, an async job), the run pauses; when the step resolves, the script runs again from the top, and journaled steps return their recorded results instead of running again. Code between steps must make the same calls in the same order. Use `ctx.now()`, `ctx.uuid()`, `ctx.random()` and `ctx.step(name, fn)` instead of `Date.now()`, `Math.random()` and the like. A journaled step called differently fails the run with `code.nondeterminism`.
 - **Long and parallel.** Steps that outlast one sandbox run continue in a fresh run automatically. `ctx.map(items, fn, { concurrency })` runs items in parallel with per-item step keys.
@@ -39,7 +39,7 @@ import * as onboarding from "./main.mjs";
 test("approval path", async () => {
   const mock = (step) => {
     if (step.op === "human") return suspend();
-    if (step.op === "application") return complete({ id: "c-1" });
+    if (step.op === "application") return complete({ data: { id: "c-1" } }); // the Application node's output
     return complete({ status: 200 });
   };
   const first = await runScript(onboarding, { input: { email: "ada@example.com" }, mock });
