@@ -20,7 +20,6 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[1]
 NPM = "https://registry.npmjs.org"
 PYPI = "https://pypi.org"
-PYPI_UPLOAD = "https://upload.pypi.org/legacy/"
 PUB = "https://pub.dev"
 CENTRAL = "https://repo.maven.apache.org/maven2"
 PUBLIC = "public"
@@ -215,7 +214,8 @@ def prepare(package, output):
         run(sys.executable, "-m", "build", "--outdir", output, cwd=cwd)
         artifacts = sorted(output.iterdir())
         run(sys.executable, "-m", "twine", "check", "--strict", *artifacts, cwd=cwd)
-        return [sys.executable, "-m", "twine", "upload", "--repository-url", PYPI_UPLOAD,
+        # --repository (not --repository-url) so twine reads the [pypi] token in ~/.pypirc.
+        return [sys.executable, "-m", "twine", "upload", "--repository", "pypi",
                 "--non-interactive", "--skip-existing", *artifacts]
     if package.ecosystem == "flutter":
         run(package.pub_cli, "pub", "publish", "--dry-run", cwd=cwd,
